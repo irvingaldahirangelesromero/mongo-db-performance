@@ -1,0 +1,40 @@
+services:
+  mongodb-exporter:
+    # Imagen oficial mantenida por Percona
+    image: percona/mongodb_exporter:0.40
+    container_name: mongo-exporter
+    command:
+      - '--mongodb.uri=mongodb://host.docker.internal:27017'
+      - '--collector.dbstats'
+      - '--collector.replicasetstatus'
+      - '--collector.topmetrics'
+      - '--discovering-mode'
+    ports:
+      - "9216:9216"
+    extra_hosts:
+      # Mapeo para resolver la IP dinámica de Windows desde el contenedor
+      - "host.docker.internal:host-gateway"
+    networks:
+      - monitoring-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - monitoring-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    networks:
+      - monitoring-network
+
+networks:
+  monitoring-network:
+    driver: bridge
